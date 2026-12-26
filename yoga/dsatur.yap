@@ -1,4 +1,4 @@
-// use "yoga/yoga.yap"
+use "yoga/yoga.yap"
 
 fn YOGA::Local::UnorderedDelete(arr, size, index)
 {
@@ -12,6 +12,8 @@ fn YOGA::Local::UnorderedDelete(arr, size, index)
 
 // Returns a YOGA::Coloring
 // limit is the upper bound for the amount of colors. Do not use very big numbers!
+//
+// YOU HAVE TO FREE YOGA::Coloring::COLORS YOURSELF!
 fn YOGA::DSatur(g, limit)
 {
     static YOGA::Coloring ~ result;
@@ -25,7 +27,7 @@ fn YOGA::DSatur(g, limit)
 
     // Saturation degrees
     put colors = Chunk::New(size);
-    Mem::Set(satur, 0, size); // Color 0 means uncolored
+    Mem::Set(colors, 0, size); // Color 0 means uncolored
 
     // Saturation degrees
     put satur = Chunk::New(size);
@@ -41,6 +43,7 @@ fn YOGA::DSatur(g, limit)
 
     // Buffer for color operations
     put buff = Chunk::New(limit);
+
 
     put step = 0;
     lab loop;
@@ -93,6 +96,7 @@ fn YOGA::DSatur::FindColor(g, node, colors, buff, limit)
     // Set all colors as possible.
     Mem::Set(buff, 0, limit);
 
+
     put set_col_i    = 0;
     put set_col_size = size;
     lab set_col;
@@ -137,7 +141,7 @@ fn YOGA::Local::DSBestCandidate(g, satur, u_deg, uncol, step)
     put best_u_deg = 0 - 1;
     put best       = 0;
 
-    put graph_size = g.YOGA::Graph::DEGREE;
+    put graph_size = g.YOGA::Graph::NODE_AMOUNT;
 
     // Loop over all uncolored nodes
     put size = graph_size - step;

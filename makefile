@@ -1,6 +1,6 @@
 
 .PHONY: run test
 run:
-	./yascl yoga/yoga.yap
+	./yascl yoga/main.yap
 test:
 	python3 test.py
