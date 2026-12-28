@@ -13,7 +13,6 @@ seq IO::STD
 fn IO::Write(fd, qstr, len)
 {
 	auto len ~ bstr;
-    put bstr = Chunk::New(len);
     Mem::ToBytes(bstr, qstr, len);
     syscall(SYSCALL::WRITE, fd, bstr, len);
 }

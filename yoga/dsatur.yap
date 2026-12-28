@@ -19,13 +19,13 @@ fn YOGA::DSatur(g, limit)
     static YOGA::Coloring ~ result;
 
     YOGA::Local::CheckPointer(g);
-    YOGA::Local::CheckDegrees(g);
+    // YOGA::Local::CheckDegrees(g);
 
     put size  = g.YOGA::Graph::NODE_AMOUNT;
     put d_arr = g.YOGA::Graph::DEGREE;
     put neigh = g.YOGA::Graph::NEIGHBORS;
 
-    // Saturation degrees
+    // The coloring's colors
     put colors = Chunk::New(size);
     Mem::Set(colors, 0, size); // Color 0 means uncolored
 
@@ -39,7 +39,18 @@ fn YOGA::DSatur(g, limit)
 
     // Array of uncolored nodes
     put uncol = Chunk::New(size);
-    Mem::Set(uncol, 0, size);
+
+    // Fill uncol with all ids
+    put fill_uncol_i    = 0;
+    put fill_uncol_size = size;
+    lab fill_uncol;
+        jump fill_uncol_end ~ fill_uncol_i == fill_uncol_size;
+
+        put uncol.fill_uncol_i = fill_uncol_i;
+        put fill_uncol_i   = fill_uncol_i + 1;
+
+        jump fill_uncol;
+    lab fill_uncol_end;
 
     // Buffer for color operations
     put buff = Chunk::New(limit);
