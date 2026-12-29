@@ -4,3 +4,6 @@
 - dsatur.yap - duh.
 - tests/ - Collection of tests.
 - test.py - Testing script.
+
+# Dependencies
+- Testing depends on networkx
