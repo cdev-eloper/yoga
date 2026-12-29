@@ -254,7 +254,6 @@ def g_test(g):
         print("FAIL")
         exit()
 
-"""
     heap_result = subprocess.run(['python', './heap.py'], cwd="./tests",
                              capture_output=True, text=True)
 
@@ -266,7 +265,6 @@ def g_test(g):
 
     if "True" != heap_result.stdout.strip():
         mem_leak = True
-"""
 
 def to_int(s):
     split = s.split()
