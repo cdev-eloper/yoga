@@ -78,11 +78,14 @@ fn YOGA::DSaturPreColoredTest(g, limit, precolored, do_test)
     // Buffer for color operations
     put buff = Chunk::New(limit);
 
+    put rest = [new_color, buff, limit, satur, u_deg, precolored];
+    put step = YOGA::DSatur::AddPreColored(g, node, uncol, size_cur, best,
+                                           colors, rest);
+
     jump start_skip_test ~ Bool::Not(do_test);
         YOGA::DSaturPreColoredTest::PrintState(g, colors, satur, u_deg, uncol);
     lab start_skip_test;
 
-    put step = 0;
     lab loop;
         jump possible ~ size == step;
 
@@ -94,19 +97,9 @@ fn YOGA::DSaturPreColoredTest(g, limit, precolored, do_test)
 
         put new_color = YOGA::DSatur::FindColor(g, node, colors, buff, limit);
 
-        // Coloring the node.
-        // 1. Remove from uncolored.
-        YOGA::Local::UnorderedDelete(uncol, size_cur, best);
+        put rest = [new_color, buff, limit, satur, u_deg];
 
-        // 2. Set the new color.
-        put colors.node = new_color;
-
-        // 3. Saturation Degree for all Neighbors
-        YOGA::DSatur::UpdateSaturAllNeighbors(g, node, colors, buff, limit,
-                                              satur);
-
-        // 4. Decrease u_deg by 1 for all Neighbors
-        YOGA::DSatur::UpdateUDeg(g, node, u_deg);
+        YOGA::DSatur::ColorNode(g, node, uncol, size_cur, best, colors, rest);
 
         jump skip_test ~ Bool::Not(do_test);
             print("Best node: %d\n", [node]);
@@ -135,6 +128,46 @@ fn YOGA::DSaturPreColoredTest(g, limit, precolored, do_test)
         put result.YOGA::Coloring::COLORS = colors;
 
     return result;
+}
+
+fn YOGA::DSatur::ColorNode(g, node, uncol, size_cur, best, colors, rest)
+{
+    put new_color = rest.0;
+    put buff      = rest.1;
+    put limit     = rest.2;
+    put satur     = rest.3;
+    put u_deg     = rest.4;
+
+    YOGA::Local::BoundsCheck(g, node);
+    jump err_already_col ~ colors.node;
+
+    jump err_impossible_col ~ new_color >  limit;
+
+    // Coloring the node.
+    // 1. Remove from uncolored.
+    YOGA::Local::UnorderedDelete(uncol, size_cur, best);
+
+    // 2. Set the new color.
+    put colors.node = new_color;
+
+    // 3. Saturation Degree for all Neighbors
+    YOGA::DSatur::UpdateSaturAllNeighbors(g, node, colors, buff, limit,
+                                          satur);
+
+    // 4. Decrease u_deg by 1 for all Neighbors
+    YOGA::DSatur::UpdateUDeg(g, node, u_deg);
+
+    return 0;
+
+    lab err_already_col;
+        print("Step: %d\n", [(g.YOGA::Graph::NODE_AMOUNT) - size_cur]);
+        print("Tried to color an already colored node %d!\n", [node]);
+        print("Old: %d, New: %d.\n", [colors.node, new_color]);
+        IO::Exit("");
+
+    lab err_impossible_col;
+        print("Color %d is out of bounds! (> %d)\n", [new_color, limit]);
+        IO::Exit("");
 }
 
 fn YOGA::DSaturPreColoredTest::PrintState(g, colors, satur, u_deg, uncol)
@@ -222,8 +255,79 @@ fn YOGA::DSatur::UpdateSatur(g, node, colors, buff, limit, satur)
     put satur.node = s;
 }
 
-fn YOGA::DSatur::AddPreColored(precolored, )
+fn YOGA::DSatur::CheckNodeColoring(g, node, colors, limit)
 {
+    put all_neighbors = g.YOGA::Graph::NEIGHBORS;
+
+    put my_neighbors = all_neighbors.node;
+    put my_n_ptr     = Dyn::Ptr( my_neighbors);
+    put my_n_size    = Dyn::Size(my_neighbors);
+
+    put my_color     = colors.node;
+    jump err_color ~ my_color == 0;
+
+    jump err_impossible_col ~ my_color > limit;
+
+    put check_n_i    = 0;
+    put check_n_size = my_n_size;
+    lab check_n;
+        jump check_n_end ~ check_n_i == check_n_size;
+
+        put other     = my_n_ptr.check_n_i;
+        put other_col = colors.other;
+
+        jump err_same_col ~ other_col == my_color;
+
+        put check_n_i = check_n_i + 1;
+
+        jump check_n;
+    lab check_n_end;
+
+    return 0;
+
+    lab err_impossible_col;
+        print("Color %d is greater then the limit %d!\n", [my_color, limit]);
+        IO::Exit("");
+
+    lab err_same_col;
+        print("There is a color conflict (nodes %d and %d)!\n", [node, other]);
+        IO::Exit("");
+
+    lab err_color;
+        print("Tested node %d is not colored!\n", [node]);
+        IO::Exit("");
+}
+
+fn YOGA::DSatur::AddPreColored::FindNode(uncol, node, size_cur)
+{
+    put search_i    = 0;
+    put search_size = size_cur;
+    lab search;
+        jump search_end ~ search_i == search_size;
+
+        jump fin ~ (uncol.search_i) == node;
+
+        put search_i = search_i + 1;
+
+        jump search;
+    lab search_end;
+
+    print("Node %d is not in the uncol array!\n", [node]);
+    print("Merry debugging...\n");
+    IO::Exit("");
+
+    lab fin;
+        return search_i;
+}
+
+// Returns step number
+fn YOGA::DSatur::AddPreColored(g, node, uncol, size_cur, best, colors, rest)
+{
+    put size  = g.YOGA::Graph::NODE_AMOUNT;
+    put limit = rest.2;
+
+    put precolored = rest.5;
+
     put p_size = Dyn::Size(precolored);
     put p_ptr  = Dyn::Ptr( precolored);
 
@@ -235,13 +339,20 @@ fn YOGA::DSatur::AddPreColored(precolored, )
         put node = p_ptr.(add_col_i + 0);
         put col  = p_ptr.(add_col_i + 1);
 
+        put size_cur = size - (add_col_i / 2);
 
+        put rest.0 = col;
+        put best = YOGA::DSatur::AddPreColored::FindNode(uncol, node, size_cur);
 
+        YOGA::DSatur::ColorNode(g, node, uncol, size_cur, best, colors, rest);
+        YOGA::DSatur::CheckNodeColoring(g, node, colors, limit);
 
         put add_col_i = add_col_i + 2;
 
         jump add_col;
     lab add_col_end;
+
+    return p_size / 2;
 }
 
 // Writes the used colors as 1 and unused as 0 into buff.

@@ -256,7 +256,6 @@ seq HT::Iter
     _COUNT,
 }
 
-
 fn HT::MakeIter(ht)
 {
     return [
@@ -266,6 +265,13 @@ fn HT::MakeIter(ht)
         0,
         ht.HT::LENGTH,
     ];
+}
+
+fn HT::CopyIter(it)
+{
+	put it2 = Chunk::New(HT::Iter);
+	Mem::Cpy(it2, it, HT::Iter);
+	return it2;
 }
 
 fn HT::Next(it)

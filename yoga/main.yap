@@ -18,8 +18,14 @@ fn main()
 
 
     put precolored = Dyn::Create();
+    Dyn::Push(precolored, 0);
+    Dyn::Push(precolored, 9);
 
-    put coloring = YOGA::DSaturPreColoredTest(g, g_size, precolored, Bool::TRUE);
+
+    put coloring = YOGA::DSaturPreColoredTest(g, g_size, precolored, Bool::FALSE);
+
+    print_arr(coloring.YOGA::Coloring::COLORS, g_size);
+    print("\n");
 
     Chunk::Void(coloring.YOGA::Coloring::COLORS);
 
@@ -27,5 +33,5 @@ fn main()
 
     YOGA::Graph::Void(g);
 
-    dump_heap("./tests/core");
+    // dump_heap("./tests/core");
 }

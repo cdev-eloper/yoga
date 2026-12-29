@@ -67,7 +67,10 @@ if __name__ == '__main__':
     success = OUTPUT_CODES.index("SUCCESS")
     test_am = len(tests)
 
-    for test in tests:
+    for t in range(len(tests)):
+        test = tests[t]
+
+        print(f"{t+1:>3}/{len(tests):<3} {test} {" " * 20}", end = '\r')
         check_path(BASE + '/' + test + '/' + TESTER)
 
         copy_test_to_base(test)
@@ -76,6 +79,8 @@ if __name__ == '__main__':
         results[result].append(test)
 
         cleanup()
+
+    print(" " * 100, end = '\r')
 
     for r in range(len(results)):
         result = results[r]
