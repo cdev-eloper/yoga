@@ -1,3 +1,4 @@
+
 use "yoga/graph.yap"
 use "yoga/dsatur.yap"
 use "lib/debug.yap"
@@ -8,14 +9,23 @@ fn main()
     put g = YOGA::Graph::Create(g_size);
 
 
-    YOGA::Graph::AddEdge(g, 2, 4);
-    YOGA::Graph::AddEdge(g, 2, 7);
+    YOGA::Graph::AddEdge(g, 0, 5);
+    YOGA::Graph::AddEdge(g, 2, 6);
+    YOGA::Graph::AddEdge(g, 2, 8);
+    YOGA::Graph::AddEdge(g, 3, 4);
     YOGA::Graph::AddEdge(g, 4, 5);
-    YOGA::Graph::AddEdge(g, 5, 7);
-    YOGA::Graph::AddEdge(g, 6, 9);
+    YOGA::Graph::AddEdge(g, 5, 9);
 
 
-    put coloring = YOGA::DSatur(g, g_size);
-    print_arr(coloring.YOGA::Coloring::COLORS, g_size);
-    print("\n");
+    put precolored = Dyn::Create();
+
+    put coloring = YOGA::DSaturPreColoredTest(g, g_size, precolored, Bool::TRUE);
+
+    Chunk::Void(coloring.YOGA::Coloring::COLORS);
+
+    Dyn::Void(precolored);
+
+    YOGA::Graph::Void(g);
+
+    dump_heap("./tests/core");
 }
